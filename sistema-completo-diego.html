@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diego Ross Nutrition — Tu Plan Personalizado</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0b0b; --surface:#151515; --card:#1c1c1c; --border:#272727;
+  --orange:#FF5A1F; --orange-glow:rgba(255,90,31,0.15); --orange-border:rgba(255,90,31,0.3);
+  --white:#efefef; --muted:#6b6b6b; --green:#22c55e; --blue:#3b82f6; --yellow:#eab308;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* NAV TABS */
+.nav{position:sticky;top:0;z-index:100;background:rgba(11,11,11,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 20px;}
+.nav-inner{max-width:860px;margin:0 auto;display:flex;gap:0;}
+.tab{padding:18px 24px;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+.tab:hover{color:var(--white);}
+
+/* PAGES */
+.page{display:none;max-width:860px;margin:0 auto;padding:48px 20px 100px;}
+.page.active{display:block;animation:fadeUp 0.4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--orange-glow);border:1px solid var(--orange-border);color:var(--orange);font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:5px 12px;border-radius:2px;margin-bottom:16px;}
+.badge::before{content:'';width:5px;height:5px;background:var(--orange);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,9vw,68px);line-height:0.93;margin-bottom:6px;}
+h1 em{color:var(--orange);font-style:normal;display:block;}
+.sub{color:var(--muted);font-size:14px;line-height:1.7;max-width:520px;margin-bottom:40px;}
+.divider{height:1px;background:linear-gradient(90deg,var(--orange),transparent);opacity:0.3;margin-bottom:36px;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:5px;padding:28px 28px;margin-bottom:18px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent);}
+.section-label{font-size:10px;font-weight:700;letter-spacing:0.13em;text-transform:uppercase;color:var(--orange);margin-bottom:10px;opacity:.85;}
+
+/* FORM ELEMENTS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:4px;}
+.lbl{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);}
+.req{color:var(--orange);}
+input,select,textarea{width:100%;background:#0f0f0f;border:1px solid var(--border);border-radius:3px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;padding:12px 14px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,90,31,.08);}
+input::placeholder,textarea::placeholder{color:#383838;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer;}
+select option{background:#1a1a1a;}
+textarea{resize:vertical;min-height:80px;line-height:1.6;}
+
+/* PILLS */
+.pills{display:flex;flex-wrap:wrap;gap:8px;}
+.pill{padding:8px 15px;border-radius:3px;border:1px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);background:#0f0f0f;transition:all .18s;user-select:none;}
+.pill:hover{border-color:#444;color:var(--white);}
+.pill.on{background:var(--orange-glow);border-color:var(--orange);color:var(--orange);font-weight:600;}
+
+/* RANGE */
+.range-row{display:flex;align-items:center;gap:12px;}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;background:var(--border);border-radius:2px;outline:none;cursor:pointer;padding:0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--orange);border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(255,90,31,.35);}
+.range-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--orange);min-width:52px;text-align:right;}
+.range-hints{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* BUTTON */
+.btn{width:100%;background:var(--orange);color:#fff;border:none;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.05em;padding:18px;cursor:pointer;transition:background .2s,transform .1s;margin-top:6px;}
+.btn:hover{background:#e04e16;}
+.btn:active{transform:scale(.99);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:16px;padding:12px;}
+.btn-outline:hover{border-color:var(--orange);color:var(--orange);background:transparent;}
+
+/* SUCCESS */
+.success{display:none;text-align:center;padding:64px 24px;}
+.success.show{display:block;animation:fadeUp .4s ease;}
+.success-icon{font-size:56px;margin-bottom:20px;}
+.success h2{font-family:'Bebas Neue',sans-serif;font-size:44px;color:var(--white);margin-bottom:10px;}
+.success p{color:var(--muted);font-size:15px;line-height:1.7;max-width:400px;margin:0 auto;}
+
+/* ─── CALCULADORA ─── */
+.calc-result{display:none;}
+.calc-result.show{display:block;animation:fadeUp .4s ease;}
+
+.macro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.mbox{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:16px;text-align:center;position:relative;overflow:hidden;}
+.mbox::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.mbox.cal::after{background:var(--orange);}
+.mbox.pro::after{background:var(--blue);}
+.mbox.car::after{background:var(--yellow);}
+.mbox.fat::after{background:var(--green);}
+.mnum{font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:1;color:var(--white);}
+.munit{font-size:11px;color:var(--muted);margin-top:2px;}
+.mlbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:5px;}
+
+.meals-wrap{margin-bottom:20px;}
+.meal-row{background:var(--surface);border:1px solid var(--border);border-radius:5px;margin-bottom:10px;overflow:hidden;}
+.meal-row-inner{display:flex;align-items:stretch;}
+.meal-accent{width:5px;flex-shrink:0;}
+.meal-body{flex:1;padding:14px 18px;}
+.meal-top-row{display:flex;align-items:center;justify-content:space-between;}
+.meal-name{font-weight:700;font-size:15px;}
+.meal-time{font-size:12px;color:var(--muted);margin-top:2px;}
+.meal-kcal{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--orange);}
+.meal-kcal small{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--muted);font-weight:400;}
+.mbar-wrap{display:flex;gap:3px;height:5px;border-radius:3px;overflow:hidden;margin-top:10px;}
+.mbar{height:100%;border-radius:2px;}
+.macro-pills{display:flex;gap:14px;margin-top:7px;}
+.macro-pills span{font-size:12px;color:var(--muted);}
+.macro-pills span b{color:var(--white);font-weight:600;}
+
+.foods-toggle{font-size:11px;color:var(--orange);cursor:pointer;margin-top:8px;font-weight:600;letter-spacing:.04em;}
+.food-list{display:none;flex-wrap:wrap;gap:7px;margin-top:10px;}
+.food-list.open{display:flex;}
+.food-tag{background:#111;border:1px solid var(--border);border-radius:3px;padding:5px 11px;font-size:12px;color:#aaa;cursor:pointer;transition:all .15s;}
+.food-tag:hover{border-color:#555;color:var(--white);}
+.food-tag.sel{border-color:var(--orange);color:var(--orange);background:var(--orange-glow);}
+
+.tip-box{background:var(--orange-glow);border:1px solid var(--orange-border);border-radius:4px;padding:14px 18px;margin-bottom:18px;font-size:13px;color:#ddd;line-height:1.7;}
+.tip-box strong{color:var(--orange);}
+
+.cta-strip{background:var(--orange);border-radius:4px;padding:20px 24px;text-align:center;margin-top:24px;}
+.cta-strip p{font-size:14px;color:rgba(255,255,255,.85);margin-bottom:6px;}
+.cta-strip strong{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:.04em;}
+
+canvas{width:100%!important;}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:18px;}
+.chart-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+
+@media(max-width:600px){
+  .grid2,.grid3{grid-template-columns:1fr;}
+  .macro-grid{grid-template-columns:1fr 1fr;}
+  .charts-row{grid-template-columns:1fr;}
+  .tab{padding:14px 14px;font-size:11px;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="tab active" onclick="showPage('formulario',this)">📋 Quiero mi plan</div>
+    <div class="tab" onclick="showPage('hibrido',this)">⚡ Calc. Híbrido</div>
+    <div class="tab" onclick="showPage('general',this)">💪 Calc. General</div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 — FORMULARIO
+══════════════════════════════════════════ -->
+<div id="page-formulario" class="page active">
+
+  <div class="badge">Cupos limitados esta semana</div>
+  <h1>Quiero mi plan<em>personalizado.</em></h1>
+  <p class="sub">Llena este formulario en 3 minutos. Si tu perfil hace match con lo que trabajo, te contacto por WhatsApp en menos de 24 hrs para agendar tu sesión diagnóstico.</p>
+  <div class="divider"></div>
+
+  <form id="mainForm">
+
+    <!-- DATOS PERSONALES -->
+    <div class="section-label">→ Datos personales</div>
+    <div class="card">
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="field">
+          <label class="lbl">Nombre completo <span class="req">*</span></label>
+          <input type="text" id="f-nombre" placeholder="Tu nombre completo" required>
+        </div>
+        <div class="field">
+          <label class="lbl">WhatsApp <span class="req">*</span></label>
+          <input type="tel" id="f-tel" placeholder="55 1234 5678" required>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label class="lbl">Edad</label>
+          <input type="number" id="f-edad" placeholder="28" min="15" max="65">
+        </div>
+        <div class="field">
+          <label class="lbl">Peso aprox. (kg)</label>
+          <input type="number" id="f-peso" placeholder="80">
+        </div>
+        <div class="field">
+          <label class="lbl">Ciudad</label>
+          <input type="text" id="f-ciudad" placeholder="Ciudad de México">
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTRENAMIENTO -->
+    <div class="section-label">→ Tu entrenamiento</div>
+    <div class="card">
+      <div class="field" style="margin-bottom:18px">
+        <label class="lbl">¿Qué disciplinas practicas? <span class="req">*</span></label>
+        <div class="pills" id="f-disciplinas">
+          <div class="pill on" data-v="Running/Trail">🏃 Running / Trail</div>
+          <div class="pill" data-v="Gym/Fuerza">🏋️ Gym / Fuerza</div>
+          <div class="pill" data-v="Boxeo/MMA">🥊 Boxeo / MMA</div>
+          <div class="pill" data-v="Ciclismo">🚴 Ciclismo</div>
+          <div class="pill" data-v="Crossfit">⚡ Crossfit / HIIT</div>
+          <div class="pill" data-v="Otro">+ Otro</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="field">
+          <label class="lbl">Días de entreno por semana <span class="req">*</span></label>
+          <select id="f-dias" required>
+            <option value="">Selecciona</option>
+            <option>1-2 días</option>
+            <option>3-4 días</option>
+            <option selected>5-6 días</option>
+            <option>Todos los días</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">¿Haces sesiones dobles?</label>
+          <select id="f-dobles">
+            <option value="no">No, una sesión por día</option>
+            <option value="ocasional">Sí, ocasionalmente</option>
+            <option value="frecuente">Sí, frecuentemente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Duración y estructura de tus sesiones <span class="req">*</span></label>
+        <textarea id="f-sesiones" placeholder="Ej: Mañana 45 min de carrera fartlek, tarde 1 hora de gym enfocado en tren superior. Los sábados hago fondo largo de 1.5-2 hrs..." required></textarea>
+        <span style="font-size:11px;color:var(--muted);margin-top:4px;">Describe qué haces, cuánto tiempo y con qué frecuencia semanal.</span>
+      </div>
+    </div>
+
+    <!-- DÍA A DÍA -->
+    <div class="section-label">→ Tu día a día</div>
+    <div class="card">
+      <div class="field" style="margin-bottom:14px">
+        <label class="lbl">¿A qué te dedicas? (trabajo / estudios) <span class="req">*</span></label>
+        <select id="f-ocupacion" required>
+          <option value="">Selecciona</option>
+          <option>Trabajo de oficina / remoto (sedentario)</option>
+          <option>Trabajo activo / de pie (moderado)</option>
+          <option>Trabajo físico / campo (muy activo)</option>
+          <option>Estudiante</option>
+          <option>Atleta / entrenador de tiempo completo</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="lbl">Describe brevemente cómo es tu día típico <span class="req">*</span></label>
+        <textarea id="f-diadia" placeholder="Ej: Me levanto a las 6am, entreno en ayunas, desayuno en casa, trabajo en oficina de 9-6pm, segundo entreno a las 7pm. Como fuera casi todos los días por trabajo. Duermo aprox 6-7 hrs..." required></textarea>
+        <span style="font-size:11px;color:var(--muted);margin-top:4px;">Esto me ayuda a diseñar un plan que realmente se adapte a tu vida real.</span>
+      </div>
+    </div>
+
+    <!-- OBJETIVO -->
+    <div class="section-label">→ Tu objetivo</div>
+    <div class="card">
+      <div class="field" style="margin-bottom:14px">
+        <label class="lbl">Objetivo principal <span class="req">*</span></label>
+        <div class="pills" id="f-objetivo">
+          <div class="pill" data-v="rendimiento">⚡ Mejorar rendimiento</div>
+          <div class="pill on" data-v="composicion">🔥 Bajar grasa sin perder músculo</div>
+          <div class="pill" data-v="masa">💪 Ganar masa muscular</div>
+          <div class="pill" data-v="ambos">🎯 Rendimiento + composición</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="field">
+          <label class="lbl">¿Has trabajado con nutricionista antes?</label>
+          <select id="f-previo">
+            <option value="no">No, es mi primera vez</option>
+            <option value="si_malo">Sí, pero no funcionó</option>
+            <option value="si_bien">Sí, fue útil</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Disponibilidad para sesión</label>
+          <select id="f-disponibilidad">
+            <option value="esta">Esta semana</option>
+            <option value="prox">La próxima semana</option>
+            <option value="2sem">En 2 semanas</option>
+            <option value="explorando">Solo estoy explorando</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lbl">¿Qué problema específico quieres resolver? (opcional)</label>
+        <textarea id="f-problema" placeholder="Ej: Siempre llego destruido a mi segundo entreno. Pierdo músculo cuando aumento el volumen de running. No sé cuánto comer los días de fondo largo..."></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn">ENVIAR MI INFORMACIÓN →</button>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">Te contactaré por WhatsApp · Sesión diagnóstico 1:1 — $1,000 MXN</p>
+
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success" id="formSuccess">
+    <div class="success-icon">🔥</div>
+    <h2 id="successName">¡Listo!</h2>
+    <p>Recibí toda tu información. Voy a revisarla con cuidado y te escribo en menos de 24 horas por WhatsApp para darte retroalimentación y, si hacemos match, agendar tu sesión.<br><br><strong style="color:var(--orange)">Prepárate — esto va a cambiar cómo entrenas y cómo comes.</strong></p>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 — CALC HÍBRIDO (embedded)
+══════════════════════════════════════════ -->
+<div id="page-hibrido" class="page">
+  <div class="badge">Para atletas que combinan disciplinas</div>
+  <h1>Calculadora<em>Atleta Híbrido</em></h1>
+  <p class="sub">Ingresa tu perfil y obtén tu distribución calórica y de macros calibrada para quien entrena en múltiples disciplinas.</p>
+  <div class="divider"></div>
+
+  <div class="section-label">Paso 1 — Datos personales</div>
+  <div class="card">
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="field"><label class="lbl">Peso (kg)</label><input type="number" id="h-peso" placeholder="80" min="40" max="160"></div>
+      <div class="field"><label class="lbl">Talla (cm)</label><input type="number" id="h-talla" placeholder="175" min="140" max="220"></div>
+      <div class="field"><label class="lbl">Edad</label><input type="number" id="h-edad" placeholder="30" min="15" max="65"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="lbl">Sexo</label><select id="h-sexo"><option value="m">Masculino</option><option value="f">Femenino</option></select></div>
+      <div class="field"><label class="lbl">Objetivo</label>
+        <select id="h-obj">
+          <option value="rend">Rendimiento deportivo</option>
+          <option value="comp">Bajar grasa sin perder músculo</option>
+          <option value="masa">Ganar masa muscular</option>
+          <option value="hib" selected>Rendimiento + composición</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Paso 2 — Entrenamiento</div>
+  <div class="card">
+    <div class="field" style="margin-bottom:18px">
+      <label class="lbl">Disciplinas que combinas</label>
+      <div class="pills" id="h-disc">
+        <div class="pill on" data-v="run">🏃 Running</div>
+        <div class="pill" data-v="gym">🏋️ Gym</div>
+        <div class="pill" data-v="box">🥊 Box/MMA</div>
+        <div class="pill" data-v="cic">🚴 Ciclismo</div>
+        <div class="pill" data-v="cf">⚡ Crossfit</div>
+        <div class="pill" data-v="nat">🏊 Natación</div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:18px">
+      <label class="lbl">Días de entrenamiento / semana</label>
+      <div class="range-row">
+        <input type="range" id="h-dias" min="2" max="7" value="5" oninput="document.getElementById('h-diasV').textContent=this.value">
+        <div class="range-val" id="h-diasV">5</div>
+      </div>
+      <div class="range-hints"><span>2 días</span><span>7 días</span></div>
+    </div>
+    <div class="field" style="margin-bottom:18px">
+      <label class="lbl">Duración promedio por sesión (min)</label>
+      <div class="range-row">
+        <input type="range" id="h-dur" min="30" max="180" step="15" value="75" oninput="document.getElementById('h-durV').textContent=this.value+'min'">
+        <div class="range-val" id="h-durV">75min</div>
+      </div>
+      <div class="range-hints"><span>30 min</span><span>180 min</span></div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label class="lbl">Sesiones dobles</label>
+        <div class="pills" id="h-dobles">
+          <div class="pill on" data-v="no">No</div>
+          <div class="pill" data-v="oc">Ocasional</div>
+          <div class="pill" data-v="fr">Frecuente</div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl">Intensidad</label>
+        <div class="pills" id="h-int">
+          <div class="pill" data-v="mod">Moderada</div>
+          <div class="pill on" data-v="alt">Alta</div>
+          <div class="pill" data-v="max">Muy alta</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Paso 3 — Preferencias</div>
+  <div class="card">
+    <div class="grid2">
+      <div class="field">
+        <label class="lbl">Comidas al día</label>
+        <select id="h-meals"><option value="3">3 comidas</option><option value="4" selected>4 comidas</option><option value="5">5 comidas</option></select>
+      </div>
+      <div class="field">
+        <label class="lbl">Horario de entreno</label>
+        <select id="h-hora">
+          <option value="man">Mañana (6-10am)</option>
+          <option value="med">Mediodía (11am-2pm)</option>
+          <option value="tar" selected>Tarde (3-7pm)</option>
+          <option value="noc">Noche (8pm+)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcHibrido()">CALCULAR MI PLAN →</button>
+
+  <div id="h-result" class="calc-result">
+    <div style="height:28px"></div>
+    <div class="section-label">Tu plan híbrido</div>
+    <div class="tip-box" id="h-tip"></div>
+    <div class="macro-grid">
+      <div class="mbox cal"><div class="mnum" id="h-cal">—</div><div class="munit">kcal/día</div><div class="mlbl">Calorías</div></div>
+      <div class="mbox pro"><div class="mnum" id="h-pro">—</div><div class="munit">g/día</div><div class="mlbl">Proteína</div></div>
+      <div class="mbox car"><div class="mnum" id="h-car">—</div><div class="munit">g/día</div><div class="mlbl">Carbos</div></div>
+      <div class="mbox fat"><div class="mnum" id="h-fat">—</div><div class="munit">g/día</div><div class="mlbl">Grasas</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-lbl">Macros (% calorías)</div><canvas id="h-cMacro" height="190"></canvas></div>
+      <div class="chart-card"><div class="chart-lbl">Calorías por comida</div><canvas id="h-cMeal" height="190"></canvas></div>
+    </div>
+    <div id="h-meals" class="meals-wrap"></div>
+    <div class="cta-strip">
+      <p>Este es solo el punto de partida. Para un plan 100% personalizado:</p>
+      <strong>Escríbeme HÍBRIDO al DM → @diego_rossnutrition</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — CALC GENERAL
+══════════════════════════════════════════ -->
+<div id="page-general" class="page">
+  <div class="badge">Para quien hace ejercicio</div>
+  <h1>Calculadora<em>Nutrición General</em></h1>
+  <p class="sub">¿Vas al gym, sales a correr o simplemente quieres comer mejor? Obtén tus calorías y macros ideales en segundos.</p>
+  <div class="divider"></div>
+
+  <div class="section-label">Tus datos</div>
+  <div class="card">
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="field"><label class="lbl">Peso (kg)</label><input type="number" id="g-peso" placeholder="75" min="40" max="160"></div>
+      <div class="field"><label class="lbl">Talla (cm)</label><input type="number" id="g-talla" placeholder="170" min="140" max="220"></div>
+      <div class="field"><label class="lbl">Edad</label><input type="number" id="g-edad" placeholder="28" min="15" max="75"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="lbl">Sexo</label><select id="g-sexo"><option value="m">Masculino</option><option value="f">Femenino</option></select></div>
+      <div class="field"><label class="lbl">Objetivo</label>
+        <select id="g-obj">
+          <option value="def">Bajar grasa (déficit)</option>
+          <option value="man" selected>Mantener peso + mejorar</option>
+          <option value="masa">Ganar músculo</option>
+          <option value="sal">Salud general</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Tu actividad</div>
+  <div class="card">
+    <div class="field" style="margin-bottom:18px">
+      <label class="lbl">Nivel de actividad diaria (trabajo + vida)</label>
+      <div class="pills" id="g-vida">
+        <div class="pill" data-v="sed">🪑 Muy sedentario</div>
+        <div class="pill on" data-v="leve">🚶 Poco activo</div>
+        <div class="pill" data-v="mod">🚴 Moderadamente activo</div>
+        <div class="pill" data-v="act">🏃 Muy activo</div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:18px">
+      <label class="lbl">Tipo de ejercicio que haces</label>
+      <div class="pills" id="g-tipo">
+        <div class="pill" data-v="gym">🏋️ Gym / Pesas</div>
+        <div class="pill on" data-v="cardio">🏃 Cardio / Correr</div>
+        <div class="pill" data-v="ambos">🔥 Gym + Cardio</div>
+        <div class="pill" data-v="grupal">🤸 Clases grupales</div>
+        <div class="pill" data-v="poco">😅 Poco / irregular</div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:18px">
+      <label class="lbl">Días de ejercicio por semana</label>
+      <div class="range-row">
+        <input type="range" id="g-dias" min="1" max="6" value="3" oninput="document.getElementById('g-diasV').textContent=this.value">
+        <div class="range-val" id="g-diasV">3</div>
+      </div>
+      <div class="range-hints"><span>1 día</span><span>6 días</span></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl">Comidas al día</label>
+      <div class="pills" id="g-meals">
+        <div class="pill" data-v="3">3 comidas</div>
+        <div class="pill on" data-v="4">4 comidas</div>
+        <div class="pill" data-v="5">5 comidas</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="calcGeneral()">CALCULAR →</button>
+
+  <div id="g-result" class="calc-result">
+    <div style="height:28px"></div>
+    <div class="section-label">Tus números</div>
+    <div class="tip-box" id="g-tip"></div>
+    <div class="macro-grid">
+      <div class="mbox cal"><div class="mnum" id="g-cal">—</div><div class="munit">kcal/día</div><div class="mlbl">Calorías</div></div>
+      <div class="mbox pro"><div class="mnum" id="g-pro">—</div><div class="munit">g/día</div><div class="mlbl">Proteína</div></div>
+      <div class="mbox car"><div class="mnum" id="g-car">—</div><div class="munit">g/día</div><div class="mlbl">Carbos</div></div>
+      <div class="mbox fat"><div class="mnum" id="g-fat">—</div><div class="munit">g/día</div><div class="mlbl">Grasas</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-lbl">Distribución de macros</div><canvas id="g-cMacro" height="190"></canvas></div>
+      <div class="chart-card"><div class="chart-lbl">Calorías por comida</div><canvas id="g-cMeal" height="190"></canvas></div>
+    </div>
+    <div id="g-meals" class="meals-wrap"></div>
+    <div class="cta-strip">
+      <p>¿Quieres esto personalizado para TI con seguimiento real?</p>
+      <strong>Escríbeme HÍBRIDO al DM → @diego_rossnutrition</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── NAV ───
+function showPage(id, tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  tab.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ─── PILLS ───
+function initPills(groupId, multi = false) {
+  const group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      if (multi) { p.classList.toggle('on'); }
+      else { group.querySelectorAll('.pill').forEach(x => x.classList.remove('on')); p.classList.add('on'); }
+    });
+  });
+}
+// Multi-select
+['f-disciplinas','h-disc'].forEach(id => initPills(id, true));
+// Single-select
+['f-objetivo','h-dobles','h-int','g-vida','g-tipo','g-meals'].forEach(id => initPills(id, false));
+
+function getPill(id) { const a = document.querySelector(`#${id} .pill.on`); return a ? a.dataset.v : null; }
+function getPills(id) { return [...document.querySelectorAll(`#${id} .pill.on`)].map(p => p.dataset.v); }
+
+// ─── FORM SUBMIT ───
+document.getElementById('mainForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const nombre = document.getElementById('f-nombre').value.trim().split(' ')[0];
+  document.getElementById('successName').textContent = `¡Listo, ${nombre}!`;
+  this.style.display = 'none';
+  document.getElementById('formSuccess').classList.add('show');
+  document.getElementById('formSuccess').scrollIntoView({behavior:'smooth',block:'center'});
+
+  // ── Aquí puedes conectar a Google Sheets / Airtable / Notion ──
+  // const data = {
+  //   nombre: document.getElementById('f-nombre').value,
+  //   telefono: document.getElementById('f-tel').value,
+  //   sesiones: document.getElementById('f-sesiones').value,
+  //   diadia: document.getElementById('f-diadia').value,
+  //   disciplinas: getPills('f-disciplinas'),
+  //   objetivo: getPill('f-objetivo'),
+  //   disponibilidad: document.getElementById('f-disponibilidad').value,
+  // };
+  // fetch('TU_URL_WEBHOOK', { method:'POST', body: JSON.stringify(data) });
+});
+
+// ─── COLORS ───
+const MC = ['#FF5A1F','#f59e0b','#10b981','#3b82f6','#a855f7'];
+
+// ─── FOOD BANKS ───
+const FOODS = {
+  pre:  ['Plátano + crema de maní','Tostada con miel','Arroz blanco + pollo','Dátiles','Barrita de avena','Fruta seca','Tortilla + pollo','Gel natural'],
+  post: ['Arroz + pollo + verduras','Pasta + atún','Papa + carne magra','Smoothie proteico + avena','Salmón + camote','Huevos + arroz','Lentejas + tortillas','Requesón + fruta'],
+  des:  ['Avena + plátano + claras','Hotcakes de avena','Omelet de claras + verduras','Pan integral + huevo + aguacate','Yogur griego + granola + fruta','Chilaquiles con pollo','Smoothie bowl','Tortillas + frijoles + huevo'],
+  com:  ['Pollo + arroz + ensalada','Carne magra + papa + verduras','Salmón + quinoa + espinacas','Atún + pasta integral','Pechuga + camote + brócoli','Tacos de pollo + frijoles','Camarones + arroz + verduras','Arrachera + tortillas + guacamole'],
+  cen:  ['Requesón + nueces','Pechuga + espinacas salteadas','Huevo + verduras','Ensalada con pollo + aguacate','Atún + aguacate + tortillas','Sopa de verduras + proteína','Cottage + fruta','Sardinas + tostadas integrales'],
+  sna:  ['Almendras + manzana','Yogur griego','Queso panela + nueces','Jícama + limón','Edamame','Huevo cocido','Pepino + hummus','Plátano'],
+};
+
+// ─── MEAL TEMPLATES ───
+const MEAL_TMPL = {
+  4: {
+    man: [{n:'Pre-entreno',t:'6:30am',p:.18,type:'pre'},{n:'Post-entreno',t:'9:30am',p:.30,type:'post'},{n:'Comida',t:'1:30pm',p:.35,type:'com'},{n:'Cena',t:'7:00pm',p:.17,type:'cen'}],
+    med: [{n:'Desayuno',t:'7:30am',p:.23,type:'des'},{n:'Pre-entreno',t:'11:00am',p:.18,type:'pre'},{n:'Post-entreno',t:'2:00pm',p:.37,type:'post'},{n:'Cena',t:'7:30pm',p:.22,type:'cen'}],
+    tar: [{n:'Desayuno',t:'7:30am',p:.25,type:'des'},{n:'Comida',t:'1:00pm',p:.30,type:'com'},{n:'Pre-entreno',t:'4:00pm',p:.18,type:'pre'},{n:'Post-entreno',t:'7:30pm',p:.27,type:'post'}],
+    noc: [{n:'Desayuno',t:'8:00am',p:.25,type:'des'},{n:'Comida',t:'1:30pm',p:.35,type:'com'},{n:'Merienda',t:'5:00pm',p:.13,type:'sna'},{n:'Pre-entreno',t:'7:30pm',p:.27,type:'pre'}],
+  },
+  3: {
+    man: [{n:'Desayuno post-entreno',t:'8:00am',p:.35,type:'post'},{n:'Comida',t:'1:30pm',p:.40,type:'com'},{n:'Cena',t:'7:00pm',p:.25,type:'cen'}],
+    med: [{n:'Desayuno',t:'7:30am',p:.28,type:'des'},{n:'Pre + Post-entreno',t:'12:00pm',p:.42,type:'post'},{n:'Cena',t:'7:00pm',p:.30,type:'cen'}],
+    tar: [{n:'Desayuno',t:'8:00am',p:.28,type:'des'},{n:'Comida + Pre',t:'1:00pm',p:.38,type:'com'},{n:'Post-entreno',t:'7:30pm',p:.34,type:'post'}],
+    noc: [{n:'Desayuno',t:'8:00am',p:.30,type:'des'},{n:'Comida',t:'2:00pm',p:.40,type:'com'},{n:'Pre-entreno',t:'7:30pm',p:.30,type:'pre'}],
+  },
+  5: {
+    man: [{n:'Pre-entreno',t:'6:00am',p:.13,type:'pre'},{n:'Post-entreno',t:'9:00am',p:.25,type:'post'},{n:'Comida',t:'1:00pm',p:.28,type:'com'},{n:'Merienda',t:'4:30pm',p:.14,type:'sna'},{n:'Cena',t:'7:30pm',p:.20,type:'cen'}],
+    med: [{n:'Desayuno',t:'7:00am',p:.20,type:'des'},{n:'Pre-entreno',t:'10:30am',p:.14,type:'pre'},{n:'Post-entreno',t:'1:30pm',p:.30,type:'post'},{n:'Merienda',t:'4:30pm',p:.15,type:'sna'},{n:'Cena',t:'7:30pm',p:.21,type:'cen'}],
+    tar: [{n:'Desayuno',t:'7:00am',p:.20,type:'des'},{n:'Media mañana',t:'10:30am',p:.13,type:'sna'},{n:'Comida',t:'1:30pm',p:.24,type:'com'},{n:'Pre-entreno',t:'4:00pm',p:.15,type:'pre'},{n:'Post-entreno',t:'7:30pm',p:.28,type:'post'}],
+    noc: [{n:'Desayuno',t:'7:00am',p:.22,type:'des'},{n:'Media mañana',t:'10:00am',p:.13,type:'sna'},{n:'Comida',t:'1:30pm',p:.28,type:'com'},{n:'Merienda',t:'5:00pm',p:.12,type:'sna'},{n:'Pre-entreno',t:'7:30pm',p:.25,type:'pre'}],
+  },
+};
+
+const MACRO_DIST = {
+  pre:  {p:.18,c:.62,f:.20}, post: {p:.42,c:.44,f:.14},
+  des:  {p:.28,c:.47,f:.25}, com:  {p:.33,c:.42,f:.25},
+  cen:  {p:.45,c:.22,f:.33}, sna:  {p:.32,c:.36,f:.32},
+};
+
+function buildMeals(n, hora, kcal, prot, carb, fat) {
+  const tmpl = (MEAL_TMPL[n] || MEAL_TMPL[4])[hora] || (MEAL_TMPL[n] || MEAL_TMPL[4])['tar'];
+  return tmpl.map((m, i) => {
+    const k = Math.round(kcal * m.p);
+    const d = MACRO_DIST[m.type] || MACRO_DIST['com'];
+    return {
+      name: m.n, time: m.t, kcal: k, pct: m.p,
+      prot: Math.round(k * d.p / 4),
+      carb: Math.round(k * d.c / 4),
+      fat:  Math.round(k * d.f / 9),
+      type: m.type, foods: FOODS[m.type] || FOODS['com'],
+      color: MC[i % MC.length]
+    };
+  });
+}
+
+function renderMeals(meals, containerId) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  meals.forEach((m, i) => {
+    const tot = m.prot*4 + m.carb*4 + m.fat*9;
+    const pp = Math.round(m.prot*4/tot*100);
+    const cp = Math.round(m.carb*4/tot*100);
+    const fp = 100-pp-cp;
+    const foodsHtml = m.foods.map(f => `<span class="food-tag" onclick="this.classList.toggle('sel')">${f}</span>`).join('');
+    const div = document.createElement('div');
+    div.className = 'meal-row';
+    div.innerHTML = `
+      <div class="meal-row-inner">
+        <div class="meal-accent" style="background:${m.color}"></div>
+        <div class="meal-body">
+          <div class="meal-top-row">
+            <div>
+              <div class="meal-name">${m.name}</div>
+              <div class="meal-time">🕐 ${m.time} &nbsp;·&nbsp; ${Math.round(m.pct*100)}% del día</div>
+            </div>
+            <div class="meal-kcal">${m.kcal} <small>kcal</small></div>
+          </div>
+          <div class="mbar-wrap">
+            <div class="mbar" style="width:${pp}%;background:#3b82f6"></div>
+            <div class="mbar" style="width:${cp}%;background:#eab308"></div>
+            <div class="mbar" style="width:${fp}%;background:#22c55e"></div>
+          </div>
+          <div class="macro-pills">
+            <span>🔵 Prot <b>${m.prot}g</b></span>
+            <span>🟡 Carbs <b>${m.carb}g</b></span>
+            <span>🟢 Grasas <b>${m.fat}g</b></span>
+          </div>
+          <div class="foods-toggle" onclick="toggleFoods(this)">▼ Ver opciones de alimentos</div>
+          <div class="food-list">${foodsHtml}</div>
+        </div>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+function toggleFoods(btn) {
+  const list = btn.nextElementSibling;
+  list.classList.toggle('open');
+  btn.textContent = list.classList.contains('open') ? '▲ Ocultar opciones' : '▼ Ver opciones de alimentos';
+}
+
+function drawDonut(canvasId, protCal, carbCal, fatCal) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const total = protCal + carbCal + fatCal;
+  const W = canvas.offsetWidth || 250;
+  canvas.width = W; canvas.height = W;
+  ctx.clearRect(0,0,W,W);
+  const segs = [{v:protCal,c:'#3b82f6',l:'Prot'},{v:carbCal,c:'#eab308',l:'Carbs'},{v:fatCal,c:'#22c55e',l:'Grasas'}];
+  let ang = -Math.PI/2;
+  const cx=W/2,cy=W/2,r=W*.38,ri=W*.22;
+  segs.forEach(s => {
+    const sl = (s.v/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,ang,ang+sl); ctx.closePath();
+    ctx.fillStyle=s.c; ctx.fill();
+    const mx=ang+sl/2;
+    const lx=cx+Math.cos(mx)*(r*.7), ly=cy+Math.sin(mx)*(r*.7);
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.058}px DM Sans`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(Math.round(s.v/total*100)+'%',lx,ly);
+    ang+=sl;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,ri,0,Math.PI*2); ctx.fillStyle='#1c1c1c'; ctx.fill();
+  let lx=W*.08;
+  const ly=W-.028*W;
+  segs.forEach(s => {
+    ctx.beginPath(); ctx.arc(lx+4,ly,5,0,Math.PI*2); ctx.fillStyle=s.c; ctx.fill();
+    ctx.fillStyle='#999'; ctx.font=`${W*.042}px DM Sans`; ctx.textAlign='left';
+    ctx.fillText(s.l, lx+12, ly+1);
+    lx += W*.3;
+  });
+}
+
+function drawBars(canvasId, meals) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 250;
+  canvas.width = W; canvas.height = W;
+  ctx.clearRect(0,0,W,W);
+  const pad=W*.06, bw=(W-pad*2)/meals.length, maxK=Math.max(...meals.map(m=>m.kcal));
+  const baseY=W*.8, chartH=W*.65;
+  meals.forEach((m,i) => {
+    const bh=(m.kcal/maxK)*chartH, x=pad+i*bw+bw*.15, w=bw*.7;
+    ctx.fillStyle=m.color;
+    if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x,baseY-bh,w,bh,[3,3,0,0]); ctx.fill(); }
+    else { ctx.fillRect(x,baseY-bh,w,bh); }
+    ctx.fillStyle='#fff'; ctx.font=`bold ${W*.046}px DM Sans`; ctx.textAlign='center';
+    ctx.fillText(m.kcal, x+w/2, baseY-bh-7);
+    ctx.fillStyle='#777'; ctx.font=`${W*.036}px DM Sans`;
+    const sn = m.name.length>7 ? m.name.slice(0,7)+'…' : m.name;
+    ctx.fillText(sn, x+w/2, baseY+14);
+  });
+}
+
+// ─── CALC HÍBRIDO ───
+function calcHibrido() {
+  const peso=parseFloat(document.getElementById('h-peso').value)||80;
+  const talla=parseFloat(document.getElementById('h-talla').value)||175;
+  const edad=parseFloat(document.getElementById('h-edad').value)||30;
+  const sexo=document.getElementById('h-sexo').value;
+  const obj=document.getElementById('h-obj').value;
+  const dias=parseInt(document.getElementById('h-dias').value);
+  const dur=parseInt(document.getElementById('h-dur').value);
+  const nm=parseInt(document.getElementById('h-meals').value);
+  const hora=document.getElementById('h-hora').value.slice(0,3);
+  const disc=getPills('h-disc');
+  const dobles=getPill('h-dobles');
+  const inten=getPill('h-int');
+
+  let tmb = sexo==='m' ? 10*peso+6.25*talla-5*edad+5 : 10*peso+6.25*talla-5*edad-161;
+  let af = 1.4;
+  if(dias<=3) af=1.48; else if(dias<=4) af=1.57; else if(dias<=5) af=1.67; else if(dias<=6) af=1.77; else af=1.87;
+  if(dur>=120) af+=.10; else if(dur>=90) af+=.05;
+  if(dobles==='oc') af+=.05; if(dobles==='fr') af+=.12;
+  if(inten==='max') af+=.08; if(inten==='mod') af-=.05;
+  if(disc.includes('run')) af+=.06; if(disc.includes('cic')) af+=.05;
+  if(disc.length>=2) af+=.04;
+  let tdee=Math.round(tmb*af);
+  let kcal=tdee;
+  if(obj==='comp') kcal=Math.round(tdee*.90); else if(obj==='masa') kcal=Math.round(tdee*1.08); else if(obj==='hib') kcal=Math.round(tdee*.95);
+
+  const protMult = disc.length>=2 ? 2.0 : 1.7;
+  const prot=Math.round(peso*protMult);
+  const fatCal=Math.round(kcal*0.27);
+  const fat=Math.round(fatCal/9);
+  const carbCal=kcal-prot*4-fatCal;
+  const carb=Math.round(carbCal/4);
+
+  document.getElementById('h-cal').textContent=kcal.toLocaleString();
+  document.getElementById('h-pro').textContent=prot;
+  document.getElementById('h-car').textContent=carb;
+  document.getElementById('h-fat').textContent=fat;
+
+  const isHybrid=disc.length>=2;
+  document.getElementById('h-tip').innerHTML = isHybrid
+    ? `<strong>⚡ Hybrid Tax detectado:</strong> Tu combinación de ${disc.join(' + ')} incrementa el gasto calórico hasta un 15% más que un atleta de una sola disciplina. Los días de doble sesión son críticos — no los subestimes calóricamente.`
+    : `<strong>✅ Perfil calculado:</strong> Tu plan está ajustado para tu carga de entrenamiento actual. Revisa tus niveles de energía en los primeros 7 días y ajusta ±100 kcal según necesites.`;
+
+  const meals=buildMeals(nm, hora, kcal, prot, carb, fat);
+  drawDonut('h-cMacro', prot*4, carbCal, fatCal);
+  drawBars('h-cMeal', meals);
+  renderMeals(meals, 'h-meals');
+
+  const res=document.getElementById('h-result');
+  res.classList.add('show');
+  setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+// ─── CALC GENERAL ───
+function calcGeneral() {
+  const peso=parseFloat(document.getElementById('g-peso').value)||70;
+  const talla=parseFloat(document.getElementById('g-talla').value)||170;
+  const edad=parseFloat(document.getElementById('g-edad').value)||28;
+  const sexo=document.getElementById('g-sexo').value;
+  const obj=document.getElementById('g-obj').value;
+  const dias=parseInt(document.getElementById('g-dias').value);
+  const vida=getPill('g-vida');
+  const tipo=getPill('g-tipo');
+  const nmStr=getPill('g-meals');
+  const nm=parseInt(nmStr)||4;
+
+  let tmb = sexo==='m' ? 10*peso+6.25*talla-5*edad+5 : 10*peso+6.25*talla-5*edad-161;
+  const vidaF={sed:1.25,leve:1.35,mod:1.45,act:1.55};
+  let af = vidaF[vida]||1.35;
+  if(dias>=5) af+=.15; else if(dias>=3) af+=.10; else af+=.05;
+  if(tipo==='gym') af+=.05; if(tipo==='ambos') af+=.08;
+  let tdee=Math.round(tmb*af);
+  let kcal=tdee;
+  if(obj==='def') kcal=Math.round(tdee*.88); else if(obj==='masa') kcal=Math.round(tdee*1.10);
+
+  // Macros standard
+  const protMult = (tipo==='gym'||tipo==='ambos') ? 1.7 : 1.4;
+  const prot=Math.round(peso*protMult);
+  const fatPct = 0.30;
+  const fatCal=Math.round(kcal*fatPct);
+  const fat=Math.round(fatCal/9);
+  const carbCal=kcal-prot*4-fatCal;
+  const carb=Math.round(carbCal/4);
+
+  document.getElementById('g-cal').textContent=kcal.toLocaleString();
+  document.getElementById('g-pro').textContent=prot;
+  document.getElementById('g-car').textContent=Math.max(carb,0);
+  document.getElementById('g-fat').textContent=fat;
+
+  const objTexts={def:'déficit moderado para perder grasa preservando músculo',man:'mantenimiento con mejora de composición corporal',masa:'superávit controlado para ganar músculo sin exceso de grasa',sal:'alimentación equilibrada para salud y bienestar general'};
+  document.getElementById('g-tip').innerHTML = `<strong>✅ Tu plan:</strong> Calculado para <strong>${objTexts[obj]||'tu objetivo'}</strong>. ${kcal>2500 ? 'Tu demanda energética es alta — prioriza el meal prep semanal.' : 'Divide estas calorías en comidas balanceadas a lo largo del día.'}`;
+
+  const meals=buildMeals(nm, 'tar', kcal, prot, Math.max(carb,0), fat);
+  drawDonut('g-cMacro', prot*4, Math.max(carbCal,0), fatCal);
+  drawBars('g-cMeal', meals);
+  renderMeals(meals, 'g-meals');
+
+  const res=document.getElementById('g-result');
+  res.classList.add('show');
+  setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+// roundRect polyfill
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    const rad=typeof r==='number'?[r,r,r,r]:r;
+    this.beginPath();this.moveTo(x+rad[0],y);
+    this.lineTo(x+w-rad[1],y);this.arcTo(x+w,y,x+w,y+rad[1],rad[1]);
+    this.lineTo(x+w,y+h-rad[2]);this.arcTo(x+w,y+h,x+w-rad[2],y+h,rad[2]);
+    this.lineTo(x+rad[3],y+h);this.arcTo(x,y+h,x,y+h-rad[3],rad[3]);
+    this.lineTo(x,y+rad[0]);this.arcTo(x,y,x+rad[0],y,rad[0]);
+    this.closePath();
+  };
+}
+</script>
+</body>
+</html>
